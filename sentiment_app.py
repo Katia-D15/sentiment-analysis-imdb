@@ -38,8 +38,6 @@ def load_imdb_dataset():
 
 
 dataset=load_imdb_dataset()
-st.subheader("IMDB Dataset")
-st.table(pd.DataFrame(dataset[:5]))
 
 #Function to predict sentiment for evaluation
 @st.cache_data
@@ -56,19 +54,25 @@ def predict_sentiment(texts, batch_size=32):
 texts=list(dataset['text'])
 predictions= predict_sentiment(texts)
 
-st.subheader("Predictions")
-st.table(pd.DataFrame(predictions[:5]))
+
+
+st.subheader("IMDB Dataset")
+st.table(pd.DataFrame({
+    'text':texts[:5],
+    'True':list(dataset["label"])[:5],
+    'Predicted': [p['label'] for p in predictions[:5]],
+    'Score': [p['score'] for p in predictions[:5]]
+    }))
+
 
 # Convert predictions to binary
 pred_labels=[1 if p['label'] == 'POSITIVE' else 0 for p in predictions]
 true_labels=list(dataset['label'])
  
-st.subheader("Actual vs Predicted Labels")
-st.write("Actual labels:", true_labels[:5])
-st.write("Predicted labels:", pred_labels[:5])
+accuracy=accuracy_score(true_labels, pred_labels)
+st.metric("Accuracy",f"{accuracy:.4f}")
+st.subheader("Classification Report")
+report=classification_report(true_labels, pred_labels, target_names=['Negative', 'Positive'], output_dict=True)
 
-st.subheader("Dataset Distribution")
+st.table(pd.DataFrame(report).transpose())
 
-st.write("Total reviews:", len(true_labels))
-st.write("Negative reviews:", true_labels.count(0))
-st.write("Positive reviews:", true_labels.count(1))  
