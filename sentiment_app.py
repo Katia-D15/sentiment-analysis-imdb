@@ -4,8 +4,11 @@ from transformers import pipeline
 from datasets import load_dataset
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
-
-st.title("Sentiment Analysis")
+st.set_page_config(
+    page_title="Sentiment Analyzer",
+    page_icon="🎞️",
+    layout="centered"
+)
 
 # Load a pre-trained sentiment analysis model
 
@@ -18,15 +21,24 @@ def load_model():
 
 classifier = load_model()
 
-text = st.text_area("**Write your feedback:**")
+# Analyze 
+st.title("Sentiment Analysis")
+st.write("Enter a movie feedback below to analyze its sentiment")
+def analyse_custom_text():
+    user_input = st.text_area("**Write your feedback:**", height=150)
 
-if st.button("Submit"):
-    if text.strip():
-        result=classifier(text)
-        st.write("Text:",text)
-        st.write("Result:",result)
-    else:
-        st.warning("Please, write your feedback first.")
+    if st.button("Submit", type="primary"):
+        if user_input.strip():
+            result=classifier(user_input)
+            if result[0]['label'] == 'POSITIVE':
+                st.success(f"**Sentiment:** {result[0]['label']} 🙂")
+            else:
+                st.error(f"**Sentiment:** {result[0]['label']} 🙁")
+            st.metric("Confidence:",f'{result[0]['score']:.2%}')
+            st.progress(result[0]['score'])
+        else:
+            st.warning("Please, write your feedback first.")
+analyse_custom_text()
 
 
 #Load IMDB dataset
